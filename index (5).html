@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viktor Malyshev</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #111;
+      background: #fff;
+    }
+    header {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    img.photo {
+      width: 115px;
+      height: 115px;
+      object-fit: cover;
+      border: 1px solid #ccc;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.6rem;
+      font-weight: normal;
+    }
+    .meta {
+      margin: 0 0 10px 0;
+      color: #444;
+      font-size: 0.95rem;
+    }
+    .explicit-links {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .explicit-links a {
+      color: #004499;
+      text-decoration: underline;
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin: 28px 0 10px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #eee;
+    }
+    p {
+      margin: 0 0 12px 0;
+    }
+    .item {
+      margin-bottom: 18px;
+    }
+    .item-title {
+      font-weight: bold;
+    }
+    .item-sub {
+      color: #444;
+      font-size: 0.94rem;
+    }
+    .item-desc {
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+    .item-links {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+    .item-links a {
+      color: #004499;
+      text-decoration: underline;
+    }
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    @media (max-width: 540px) {
+      header {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="photo.jpg" alt="Viktor Malyshev" class="photo" />
+    <div>
+      <h1>Viktor Malyshev</h1>
+      <p class="meta">
+        Third-year Ph.D. student in Mathematics<br />
+        S.M. Nikol'skii Mathematical Institute, RUDN University, Moscow
+      </p>
+      <div class="explicit-links">
+        Email: <a href="mailto:victormal2001@gmail.com">victormal2001@gmail.com</a><br />
+        GitHub: <a href="https://github.com/6AaLlEeXx">github.com/6AaLlEeXx</a><br />
+        ORCID: <a href="https://orcid.org/0009-0009-8517-3309">orcid.org/0009-0009-8517-3309</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>About</h2>
+    <p>
+      I am a third-year Ph.D. student at the S.M. Nikol'skii Mathematical Institute, RUDN University, advised by Prof. Daria E. Apushkinskaya. My training is rooted in functional analysis and operator theory, which shapes how I think even when my day-to-day work is purely empirical. Recently I have focused on training dynamics, empirical Neural Tangent Kernels (eNTK), and representation learning in large language models, though my interests are broader than my current papers: if a problem is interesting, I want to understand it and work on it.
+    </p>
+    <p>
+      I am practice-oriented and care about whether ideas hold up on real data and finite hardware. The math in my papers is simple and widely accessible, without heavy technical machinery. In the age of AI, I think mathematical value lies in brevity, simplicity, and clear intuition: seeing how, under the right perspective or special conditions, a complex system is driven by understandable structure rather than acting as a black box.
+    </p>
+  </section>
+
+  <section>
+    <h2>Publications and Preprints</h2>
+
+    <div class="item">
+      <div class="item-title">How LLMs Learn Hardware Representations: Decontamination, Feature Learning, and Readout Design for RTL PPA Prediction</div>
+      <div class="item-sub">Viktor Malyshev*, Marat Saibodalov* (*equal contribution) &bull; Under review at <em>Neurocomputing</em> (2026)</div>
+      <div class="item-desc">Controlled comparison of autoregressive (Qwen2.5-Coder-7B) and masked-diffusion (Dream-Coder-7B, DiffuCoder-7B) code LLMs on CircuitNet 3.0, uncovering a 41.94% overlap with DeepRTL, testing TabPFN v2 readouts, and verifying feature learning via linearized-LoRA eNTK diagnostics.</div>
+      <div class="item-links">
+        Preprint: <a href="https://doi.org/10.5281/zenodo.25750485">doi.org/10.5281/zenodo.25750485</a><br />
+        Code: <a href="https://github.com/6AaLlEeXx/rtl-llm-ppa-study">github.com/6AaLlEeXx/rtl-llm-ppa-study</a>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-title">Improved Fine-Tuning Loss Estimates Using a Loss-Gradient Kernel</div>
+      <div class="item-sub">Nahum Maurice, Viktor Malyshev* (*corresponding author) &bull; <em>IEEE ACMLC 2026</em>, pp. 79-86</div>
+      <div class="item-desc">Mentored the first author's B.Sc. thesis work; formulated the NTK/LoRA theoretical framing, proved unbiasedness and finite-sample variance bounds for subset fine-tuning, and derived thresholded SignGD loss-gradient kernels.</div>
+      <div class="item-links">
+        IEEE: <a href="https://doi.org/10.1109/ACMLC70381.2026.11700482">doi.org/10.1109/ACMLC70381.2026.11700482</a><br />
+        Author PDF: <a href="https://doi.org/10.5281/zenodo.25752552">doi.org/10.5281/zenodo.25752552</a><br />
+        Code: <a href="https://github.com/nahum-maurice/apriori">github.com/nahum-maurice/apriori</a>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-title">Physics-Constrained Flow Reconstruction: Denoising of Sparse, Noisy Data</div>
+      <div class="item-sub">Daria E. Apushkinskaya, Viktor A. Malyshev* (*corresponding author) &bull; <em>Lobachevskii Journal of Mathematics</em> (2026)</div>
+      <div class="item-desc">PyTorch framework evaluating Physics-Informed Neural Networks on Navier-Stokes benchmarks with sparse, noisy data, studying loss-weighting sensitivity and overfitting.</div>
+      <div class="item-links">
+        Code: <a href="https://github.com/6AaLlEeXx/MorePINNs">github.com/6AaLlEeXx/MorePINNs</a>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-title">Kernel Ridge Regression on Loss-Gradient Features for Compute-Efficient Dataset Selection</div>
+      <div class="item-sub">Viktor Malyshev &bull; In preparation (expected February 2027)</div>
+      <div class="item-desc">Extends subset loss estimation with spectral eigenvalue decay bounds and k-means gradient clustering guarantees showing when kernel smoothing improves on subset baselines.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Earlier Work and Other Directions</h2>
+    <ul>
+      <li><strong>Fluid dynamics and biomedical modeling:</strong> Unsteady blood-flow simulation in arterial pathologies (M.Sc. thesis, highest mark), CNN-based PINNs, and epidemic spread modeling.</li>
+      <li><strong>Orbital mechanics:</strong> B.Sc. work at RUDN's Engineering Academy on estimating orbital parameters and maneuvers of active space objects from minimal observations.</li>
+      <li><strong>Seminars and mentoring:</strong> University talks on Neural Tangent Kernels, PINNs, and kernel methods, plus informal mentoring of undergraduate students.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <ul>
+      <li><strong>Ph.D. in Mathematics</strong>, S.M. Nikol'skii Mathematical Institute, RUDN University (2024 - present). Advisor: Prof. Daria E. Apushkinskaya.</li>
+      <li><strong>M.Sc. in Mathematics</strong>, RUDN University (2022 - 2024). Advisor: Prof. Daria E. Apushkinskaya.</li>
+      <li><strong>B.Sc. in Applied Mathematics and Informatics</strong>, RUDN University, Engineering Academy (2018 - 2022).</li>
+    </ul>
+  </section>
+
+  <footer>
+    Viktor Malyshev &bull; Moscow, Russia &bull; Updated December 2026
+  </footer>
+
+</body>
+</html>
