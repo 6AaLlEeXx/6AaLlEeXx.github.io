@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behind “Improved Fine-Tuning Loss Estimates Using a Loss-Gradient Kernel” — Viktor Malyshev</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a1a;
+      --muted: #555555;
+      --border: #e5e5e5;
+      --link: #0b57d0;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 20px 64px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .top-nav a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: normal;
+      line-height: 1.3;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 32px;
+      line-height: 1.6;
+    }
+
+    .subtitle a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .subtitle a:hover {
+      text-decoration: underline;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 36px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    a.ref {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--link);
+      text-decoration: none;
+      vertical-align: baseline;
+    }
+
+    a.ref:hover {
+      text-decoration: underline;
+    }
+
+    .references {
+      margin-top: 44px;
+    }
+
+    .references ol {
+      padding-left: 22px;
+      margin: 14px 0 0;
+    }
+
+    .references li {
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .references .ref-link {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .references a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .references a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="top-nav">
+      <a href="index.html">&larr; Back to 6aalleexx.github.io</a>
+    </nav>
+
+    <header>
+      <h1>Behind “Improved Fine-Tuning Loss Estimates Using a Loss-Gradient Kernel”</h1>
+      <div class="subtitle">
+        Viktor Malyshev &bull; Notes on how the paper came to be<br>
+        Paper: <a href="https://doi.org/10.1109/ACMLC70381.2026.11700482" target="_blank">doi.org/10.1109/ACMLC70381.2026.11700482</a> &bull;
+        PDF: <a href="https://doi.org/10.5281/zenodo.25752552" target="_blank">doi.org/10.5281/zenodo.25752552</a> &bull;
+        Code: <a href="https://github.com/nahum-maurice/apriori" target="_blank">github.com/nahum-maurice/apriori</a>
+      </div>
+    </header>
+
+    <section>
+      <p>How something came to be is often no less important than how or what something is. Even if this something is small and insignificant, the how can turn out to be much more interesting and insightful. Knowing how as well as why something was made is the most generalizable and valuable piece of information about any thing. That being said, I present the timeline leading to one of the papers I worked on recently. The paper “Improved fine-tuning loss estimates using a loss-gradient kernel” <a class="ref" href="#ref-1">[1]</a> and the work that went into it took one month of two people’s efforts. But that month’s work was preconditioned by a year of discussions and arguments, all resulting in an understanding of what exactly is the problem we want to solve. The reason I want to go into the details of the story behind it is not that our work is groundbreaking of course (though I believe it’s genuinely interesting), but that it is pleasant to present.</p>
+
+      <p>Before diving in, I’ll first try to clarify a few things. First, I purposefully want to start building the storyline from a point much earlier than the idea of writing the paper even came to discussion, because the story itself is even more interesting than the paper. Secondly, I avoid any personal comments, distasteful characterizations or sharing specifics of personal lives of anyone involved in the text.</p>
+    </section>
+
+    <section>
+      <h2>Beginning of the Beginning</h2>
+
+      <p>The story traces back to my master’s thesis, in particular to the problem I was advised by my professor to work on - simulation of human blood flow using physics informed neural networks (PINNs) <a class="ref" href="#ref-2">[2]</a>. For context, PINNs are not some kind of architecture and don't even have much to do with neural networks, meaning that “NN” can be dropped without losing any meaning beyond what NN already stands for. In this context we can define PINNs (or PIs?) as smooth parametrizable functions that involve point-wise residuals of some (or multiple) differential equations as a part of their loss function. This definition can be naturally generalized to systems of algebraic equations too, though it doesn't matter here. During my research I was analyzing the failure modes of PINNs in application to hemodynamics flow simulations, comparing PINNs against well-established methods like finite elements method and brain-storming potential solutions to identified limitations.</p>
+
+      <p>One of the realizations I had while working on this is how incredibly useful so-called “fourier features” <a class="ref" href="#ref-3">[3]</a> turned out to be. When I restricted the problem set to domains with sufficiently smooth boundaries (as one naturally assumes for animal blood vessels), this device boosted convergence rate manyfolds! For context, fourier features are projected coordinate features that live on a 2n-dimensional sphere and allow one to shift the spectral bias of a neural network. The original paper <a class="ref" href="#ref-3">[3]</a> derives fourier features as eigen-functions of the empirical neural tangent kernel (eNTK) and studies spectral bias via its eigenvalues. Back then when I was reading that, the elegance of the construction intrigued me much more than practical benefits of the feature transformation. The idea that a simple object like this could know something about how to fix the spectral bias was at least very surprising. In reality, NTK interested me more than what I was doing, but the approaching deadlines left me with no choice but to leave this subject aside for quite some time, but not too long.</p>
+
+      <p>The next year was my first year as a PhD student and therefore mostly spent teaching, working on my first graduate publication about PINNs <a class="ref" href="#ref-4">[4]</a> but also struggling through some very traumatizing personal events. At that time, one of the students that I taught functional analysis to in private, caught my attention. This student was particularly curious and sharp, asked interesting and insightful questions and had deep appreciation for the subject. I had a lot of joy discussing multiple topics with him, though that had not led to anything beyond fun conversations yet.</p>
+
+      <p>Later, during summer that year I decided to explore more topics outside of PINNs which have been my main focus so far. Under the influence of free thinking fumes, I picked up the original, canonical NTK paper <a class="ref" href="#ref-5">[5]</a> and made it my goal to understand it as much as possible to see if there is really something generally valuable. I wanted to make it into a discussion, so I contacted multiple people, suggesting they join me on the subject with potential for collaboration. The only person who eventually got interested was Nahum, the student I taught functional analysis to earlier the same year. Nahum and I studied the paper and we then had a very fruitful discussion that led to us having plans about working together on this topic. This was particularly exciting to me, as it was my first true research collaboration. Though we hadn’t yet known what exactly we would do with NTK, we knew for sure that if we tried hard enough, something very interesting must come out of it. So, at first, there was only a belief that we could do something, but the understanding of what this something is was yet to come much later.</p>
+    </section>
+
+    <section>
+      <h2>Becoming</h2>
+
+      <p>Nahum, the first time we interacted, just restored his bachelor’s studies after a year-long hiatus. He needed to get prepared for upcoming exams, so I was going through a functional analysis course with him, refreshing my memory along the way. From that I got an impression of him as being a bright person with original thoughts, something I definitely was thinking about when I suggested working on “some NTK related stuff” later - a decision, the correctness of which was confirmed after some time. Also, at that time, Nahum still had not made any decision on what his bachelor’s thesis would be about, nor had he chosen the research supervisor. Naturally, I suggested he works on NTK as the subject for the thesis and recommended him to my advisor, as she was the best person to understand and care about such things. Later that summer me, Nahum and my advisor arranged a meeting at the university's cafe, and what came out of it was the plan we kept ourselves to for the rest of his studies: Nahum writes write his thesis on “Optimized training of neural networks with NTK” (or something along those lines) and I mentor him throughout the whole process, directing and controlling the research ‘on-site’.</p>
+
+      <p>For essentially half a year we had many discussions and meetings around NTK, brain-storming possible applications and research questions that might be interesting at the same time as being achievable, original and relevant. Finding the right problem to solve and the context most appropriate for whatever that problem would be, turned out to be a much harder task than obtaining the results themselves. The process initialized from “let’s do this exact experiments and write a paper” to the submission of an already written manuscript took just one month of work, yet prior to that, it wasn’t even clear what to do, we almost believed NTK is a dead-end for us.</p>
+
+      <p>One of the earlier lines of interest was empirical loss optimization - some training objective that was introduced by the author of the original NTK work <a class="ref" href="#ref-5">[5]</a>, with the two being closely related. However, that idea had one serious disadvantage, something that made me strongly advise Nahum against this approach - the empirical loss estimator involved matrix inversion which made this highly unattractive from the computational standpoint. This idea persisted for too much time, but thankfully, later I discovered a work by Thinking Machines <a class="ref" href="#ref-6">[6]</a> (almost recommended to me by Nahum but at the same time completely missed by him - it's complicated) that also involved eNTK in some secondary analysis. Under the inspiration from their beautiful article, I insisted that we should rebase our research to a narrower and much more motivated setup of LLM fine-tuning. The advantage was that, naturally, fine-tuning often keeps the change of weights very small, making the kernel regime likely. The importance of the latter is that in the kernel (or “lazy”) regime, a model has its eNTK essentially frozen throughout the whole training trajectory, making the dynamics linearizable. The linearization, in turn, opens the possibility to apply techniques of mathematical analysis to a narrow, but more importantly, natural case.</p>
+    </section>
+
+    <section>
+      <h2>The Idea</h2>
+
+      <p>For the next two months, when my attention was slowly drifting away from the project due to the lack of interesting ideas to build around, Nahum was spending his time thinking about the NTK in private. I learnt about his secretive thought-tinkering when we finally met on campus for some bureaucratic rituals. That day he shared with me his thoughts on applying the eNTK to loss dynamics itself, the idea that by the end of March matured into what became the final setup: for parametrizable (by W) model f(x,W) and loss function L(x,y), where x,y is some input pair, loss kernel K_loss((x,y), (x’,y’)) is defined to be the same thing for L(f(x,W), y) as eNTK is for f(x,W). Such reformulation of the standard tangent kernel was foundational for the work as it solved one critical issue: by definition, eNTK is a matrix with an entry for every pair of output features, so that, for example, eNTK for a pair of inputs x and y and a model with output dimension d is a matrix with dimensions d by d. Loss, on the other hand, is a one-dimensional quantity, which automatically makes eNTK into a scalar field over (x,y). At the same time, loss kernel and eNTK are naturally related, because the former can be obtained by simply “conjugating” eNTK with loss gradients on both sides (hence “Loss-gradient kernel” in the title of the paper).</p>
+
+      <p>At that time the idea lacked any rigor so I was concerned with the correct mathematical postulation of the loss-gradient kernel. There also was a need for understanding when exactly can we expect the loss kernel to have “nice properties”. The problem was that the standard lazy regime wasn’t really useful in our case for the simple reason that even when the eNTK is kept (almost) frozen, the model’s outputs can (and, actually, this is the most interesting case) evolve substantially, making loss-gradients change as well. What it means is that the loss-gradient kernel keeps changing during training, even when the training dynamics is  ‘lazy’ ! For these reasons I decided to move away from the standard lazy regime assumption to the formulation we settled on in our paper - frozen loss gradients, which is sufficient for the loss-gradient kernel to be stable throughout training while keeping math tractable.</p>
+
+      <p>From the mathematical standpoint, the most important realization I had was that, because the loss function is now linearized and the weights are updated with the gradients of the same loss function, we now can derive the exact statistical properties of training on random subsets of data! That led to stating the main theorem of the work - unbiasedness and consistency of subset loss estimator with an exact variance expression. Finding the exact formulation was much harder than proving it and took multiple days of uninterrupted dish-washing. The precursor to this discovery was that I, coincidentally, was looking for a good baseline for our experiments, which made me consider the loss of the model trained on a random subset of data as a standalone loss estimator. Once the theorem was formulated, the proof followed naturally, using a standard technique with the abstract setup being well-known. Intriguently, to my knowledge, no one has done this to understand fine-tuning loss before, though the math was on the nose. The paper, of course, isn’t limited to just one theorem: I worked out some other lemmas to mathematically ground Nahum’s LoRA gradients (gradients w.r.t LoRA B matrix only, saving a lot of memory) plus some other supplementary derivations.</p>
+
+      <p>Beyond mathematical grounding, I was concerned with computational efficiency of operations performed in our pipeline: taking gradients with respect to model parameters, then storing those as features for later retrieval and finally performing heavy algebraic operations with them to construct loss-gradient kernel Gramm matrices. The first part, computing the gradients to begin with, was brilliantly attacked by Nahum’s approach: just take the LoRA B gradients. This had an effect of projecting the full gradient features down randomly (while preserving scalar products), but without even having to compute the full feature-vector! But the other two issues were left unaddressed: the features were smaller but still very heavy collectively when a dataset is big; and kernel ridge regression was still slow to compute. My solution to both of these problems was to replace the LoRA grad features with augmented Malladi’s sign features for Adam-kernel <a class="ref" href="#ref-7">[7]</a> by adding an epsilon-dead-zone. The sign features were of Malladi’s invention, while my trick was to turn noisy, low amplitude values to zero. The trick dramatically improved accuracy compared to naive sign-features, while making heavy gradient features more compact bite-wise and fast to operate with (vectors of -1’s, 1’s and 0’s with 0’s making up the majority of entries due to the “dead-zone” filtering).</p>
+
+      <p>Though the paper is now published, I don’t consider it complete. The short and accelerated timeline (one month) meant we had to cut a lot of corners. I now see a lot of shortcomings of the original treatment, which I now am in the process of reworking, giving a much cleaner and principled framing.</p>
+    </section>
+
+    <section class="references">
+      <h2>References</h2>
+      <ol>
+        <li id="ref-1">
+          Nahum Maurice, Viktor Malyshev. <em>Improved Fine-Tuning Loss Estimates Using a Loss-Gradient Kernel</em>. IEEE ACMLC 2026, pp. 79&ndash;86.<br>
+          <span class="ref-link">
+            IEEE: <a href="https://doi.org/10.1109/ACMLC70381.2026.11700482" target="_blank">doi.org/10.1109/ACMLC70381.2026.11700482</a> &bull;
+            PDF: <a href="https://doi.org/10.5281/zenodo.25752552" target="_blank">doi.org/10.5281/zenodo.25752552</a>
+          </span>
+        </li>
+        <li id="ref-2">
+          Maziar Raissi, Paris Perdikaris, George E. Karniadakis. <em>Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations</em>. Journal of Computational Physics, Vol. 378, pp. 686&ndash;707, 2019.<br>
+          <span class="ref-link">
+            DOI: <a href="https://doi.org/10.1016/j.jcp.2018.10.045" target="_blank">doi.org/10.1016/j.jcp.2018.10.045</a>
+          </span>
+        </li>
+        <li id="ref-3">
+          Matthew Tancik, Pratul P. Srinivasan, Ben Mildenhall, Sara Fridovich-Keil, Nithin Raghavan, Utkarsh Singhal, Ravi Ramamoorthi, Jonathan T. Barron, Ren Ng. <em>Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains</em>. NeurIPS 2020.<br>
+          <span class="ref-link">
+            arXiv: <a href="https://arxiv.org/abs/2006.10739" target="_blank">arxiv.org/abs/2006.10739</a>
+          </span>
+        </li>
+        <li id="ref-4">
+          Daria E. Apushkinskaya, Viktor A. Malyshev. <em>Physics-Constrained Flow Reconstruction: Denoising of Sparse, Noisy Data</em>. Lobachevskii Journal of Mathematics, 2026.<br>
+          <span class="ref-link">
+            Springer: <a href="https://doi.org/10.1134/S1995080226620278" target="_blank">doi.org/10.1134/S1995080226620278</a>
+          </span>
+        </li>
+        <li id="ref-5">
+          Arthur Jacot, Franck Gabriel, Cl&eacute;ment Hongler. <em>Neural Tangent Kernel: Convergence and Generalization in Neural Networks</em>. NeurIPS 2018.<br>
+          <span class="ref-link">
+            arXiv: <a href="https://arxiv.org/abs/1806.07572" target="_blank">arxiv.org/abs/1806.07572</a>
+          </span>
+        </li>
+        <li id="ref-6">
+          John Schulman and Thinking Machines Lab. <em>LoRA Without Regret</em>. Thinking Machines Lab: Connectionism, 2025.<br>
+          <span class="ref-link">
+            Post: <a href="https://thinkingmachines.ai/blog/lora/" target="_blank">thinkingmachines.ai/blog/lora/</a>
+          </span>
+        </li>
+        <li id="ref-7">
+          Sadhika Malladi, Alexander Wettig, Dingli Yu, Danqi Chen, Sanjeev Arora. <em>A Kernel-Based View of Language Model Fine-Tuning</em>. ICML 2023.<br>
+          <span class="ref-link">
+            arXiv: <a href="https://arxiv.org/abs/2210.05643" target="_blank">arxiv.org/abs/2210.05643</a>
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <footer>
+      <a href="index.html">Viktor Malyshev</a> &bull; Moscow, Russia &bull; January 2027
+    </footer>
+  </main>
+</body>
+</html>
